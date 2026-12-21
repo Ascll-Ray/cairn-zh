@@ -193,12 +193,14 @@ export function initBestiaryFilter() {
   searchInput.type = 'text';
   searchInput.className = 'cairn-bestiary-search';
   searchInput.placeholder = '🔍 快速过滤怪物（输入名称或英文原名，如: 哥布林 / Lich / 狼）...';
+  searchInput.setAttribute('aria-label', '按名称或英文原名过滤怪物');
 
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'cairn-bestiary-clear';
   clearBtn.textContent = '✕';
   clearBtn.title = '清除搜索';
+  clearBtn.setAttribute('aria-label', '清除搜索');
   clearBtn.hidden = true;
 
   searchWrapper.appendChild(searchInput);
@@ -209,6 +211,7 @@ export function initBestiaryFilter() {
 
   const countStatus = document.createElement('div');
   countStatus.className = 'cairn-bestiary-status';
+  countStatus.setAttribute('aria-live', 'polite');
 
   const emptyState = document.createElement('div');
   emptyState.id = 'cairn-bestiary-empty';
@@ -250,7 +253,9 @@ export function initBestiaryFilter() {
     searchInput.value = '';
     clearBtn.hidden = true;
     chipsContainer.querySelectorAll('.cairn-chip-btn').forEach((b) => {
-      b.classList.toggle('active', b.textContent === '全部');
+      const isActive = b.textContent === '全部';
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
     });
     applyFilter();
   }
@@ -267,8 +272,10 @@ export function initBestiaryFilter() {
 
   CATEGORIES.forEach((cat) => {
     const btn = document.createElement('button');
+    const isAll = cat === '全部';
     btn.type = 'button';
-    btn.className = 'cairn-chip-btn' + (cat === '全部' ? ' active' : '');
+    btn.className = 'cairn-chip-btn' + (isAll ? ' active' : '');
+    btn.setAttribute('aria-pressed', String(isAll));
     btn.textContent = cat;
     chipsContainer.appendChild(btn);
   });
@@ -278,7 +285,9 @@ export function initBestiaryFilter() {
     if (!btn) return;
     currentCategory = btn.textContent;
     chipsContainer.querySelectorAll('.cairn-chip-btn').forEach((b) => {
-      b.classList.toggle('active', b === btn);
+      const isActive = b === btn;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
     });
     scheduleFilter();
   });
@@ -293,10 +302,13 @@ export function initBestiaryFilter() {
   filterBar.appendChild(chipsContainer);
   filterBar.appendChild(countStatus);
 
-  const table = categoriesHeading.nextElementSibling;
-  if (table && table.tagName === 'TABLE') {
-    table.parentNode.insertBefore(filterBar, table.nextSibling);
-    table.parentNode.insertBefore(emptyState, filterBar.nextSibling);
+  const nextEl = categoriesHeading.nextElementSibling;
+  const isWrapped = nextEl?.classList?.contains('cairn-table-wrap');
+  const table = nextEl?.tagName === 'TABLE' ? nextEl : isWrapped ? nextEl.querySelector('table') : null;
+  const anchorEl = isWrapped ? nextEl : table;
+  if (anchorEl) {
+    anchorEl.parentNode.insertBefore(filterBar, anchorEl.nextSibling);
+    anchorEl.parentNode.insertBefore(emptyState, filterBar.nextSibling);
   } else {
     categoriesHeading.parentNode.insertBefore(filterBar, cardEntries[0]?.el || categoriesHeading.nextSibling);
     categoriesHeading.parentNode.insertBefore(emptyState, filterBar.nextSibling);

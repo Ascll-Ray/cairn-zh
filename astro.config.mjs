@@ -71,9 +71,40 @@ function rehypeLcpFirstImage() {
   };
 }
 
+function rehypeTableWrapper() {
+  return (tree) => {
+    function walk(node) {
+      if (!node || typeof node !== 'object' || !Array.isArray(node.children)) return;
+      const alreadyWrapped =
+        node.type === 'element' &&
+        Array.isArray(node.properties?.className) &&
+        node.properties.className.includes('cairn-table-wrap');
+      for (let i = 0; i < node.children.length; i++) {
+        const child = node.children[i];
+        if (!alreadyWrapped && child?.type === 'element' && child.tagName === 'table') {
+          node.children[i] = {
+            type: 'element',
+            tagName: 'div',
+            properties: {
+              className: ['cairn-table-wrap'],
+              tabIndex: 0,
+              role: 'region',
+              ariaLabel: '规则表格',
+            },
+            children: [child],
+          };
+        } else {
+          walk(child);
+        }
+      }
+    }
+    walk(tree);
+  };
+}
+
 export default defineConfig({
   markdown: {
-    rehypePlugins: [rehypeLcpFirstImage],
+    rehypePlugins: [rehypeLcpFirstImage, rehypeTableWrapper],
   },
   redirects: {
     '/second-edition/players-guide/': '/players-guide/',

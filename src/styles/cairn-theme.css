@@ -50,7 +50,25 @@
   --sl-color-accent-high: var(--cairn-accent-strong);
   --sl-color-accent-low: #4b3820;
 
+  --cairn-target-size: 24px;
+
   color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --cairn-target-size: 44px;
+  }
+}
+
+html {
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+:focus-visible {
+  outline: 3px solid var(--cairn-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
 }
 
 :root[data-theme='light'] {
@@ -76,6 +94,7 @@ h1, #_top, .content-panel h1,
   color: var(--cairn-heading) !important;
   font-weight: 700;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 h1, #_top, .content-panel h1 {
@@ -112,6 +131,7 @@ h1, #_top, .content-panel h1 {
   letter-spacing: 0.015em;
   color: var(--cairn-text);
   font-size: 0.975rem;
+  text-wrap: pretty;
 }
 
 /* 沉浸式引用块 (Blockquote) */
@@ -215,19 +235,31 @@ starlight-toc a[aria-current="true"] {
 /* ==========================================================================
    表格：Booktabs 纯暗色无溢出
    ========================================================================== */
-.sl-markdown-content table {
-  display: block;
-  width: max-content;
-  min-width: 100%;
-  max-width: 100%;
+.cairn-table-wrap {
   overflow-x: auto;
+  max-inline-size: 100%;
+  margin: 1.75rem 0;
   -webkit-overflow-scrolling: touch;
+  border-top: 2px solid var(--cairn-border-strong);
+  border-bottom: 2px solid var(--cairn-border-strong);
+}
+
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  min-width: 100%;
   border-top: 2px solid var(--cairn-border-strong);
   border-bottom: 2px solid var(--cairn-border-strong);
   border-collapse: collapse;
   margin: 1.75rem 0;
   font-size: 0.925rem;
   background-color: transparent;
+}
+
+.sl-markdown-content .cairn-table-wrap > table {
+  border-top: none;
+  border-bottom: none;
+  margin: 0;
 }
 
 .sl-markdown-content td {
@@ -407,12 +439,21 @@ starlight-toc a[aria-current="true"] {
   background-color: var(--cairn-accent-soft);
 }
 
+.dice-roll:focus-visible {
+  outline: 3px solid var(--cairn-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 .cairn-table-roll-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem;
   margin-left: 0.5rem;
-  padding: 0.15rem 0.45rem;
+  padding: 0.15rem 0.5rem;
+  min-block-size: var(--cairn-target-size);
+  min-inline-size: var(--cairn-target-size);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--cairn-accent);
@@ -432,8 +473,8 @@ starlight-toc a[aria-current="true"] {
 
 .cairn-dice-tray {
   position: fixed;
-  bottom: 1.5rem;
-  right: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
   z-index: 9998;
   font-family: var(--sl-font);
   display: flex;
@@ -488,7 +529,12 @@ starlight-toc a[aria-current="true"] {
   color: var(--cairn-muted);
   cursor: pointer;
   font-size: 0.75rem;
-  padding: 0 2px;
+  padding: 0 4px;
+  min-block-size: var(--cairn-target-size);
+  min-inline-size: var(--cairn-target-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cairn-dice-close-btn {
@@ -559,6 +605,8 @@ starlight-toc a[aria-current="true"] {
   color: var(--cairn-heading);
   border-radius: 20px;
   padding: 0.45rem 0.9rem;
+  min-block-size: var(--cairn-target-size);
+  min-inline-size: var(--cairn-target-size);
   font-size: 0.825rem;
   font-weight: 600;
   cursor: pointer;
@@ -627,7 +675,8 @@ starlight-toc a[aria-current="true"] {
 
 .cairn-bestiary-search {
   width: 100%;
-  padding: 0.6rem 2.2rem 0.6rem 0.85rem;
+  padding: 0.6rem calc(var(--cairn-target-size) + 0.75rem) 0.6rem 0.85rem;
+  min-block-size: var(--cairn-target-size);
   background-color: var(--cairn-surface-input);
   border: 1px solid var(--cairn-border-strong);
   border-radius: 4px;
@@ -640,7 +689,7 @@ starlight-toc a[aria-current="true"] {
 
 .cairn-bestiary-clear {
   position: absolute;
-  right: 0.6rem;
+  right: 0.35rem;
   top: 50%;
   transform: translateY(-50%);
   background: none;
@@ -648,7 +697,12 @@ starlight-toc a[aria-current="true"] {
   color: var(--cairn-muted);
   cursor: pointer;
   font-size: 0.95rem;
-  padding: 2px 6px;
+  min-block-size: var(--cairn-target-size);
+  min-inline-size: var(--cairn-target-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
   line-height: 1;
   transition: color 0.15s ease;
 }
@@ -743,6 +797,11 @@ starlight-toc a[aria-current="true"] {
   color: var(--cairn-text);
   font-size: 0.8rem;
   padding: 0.25rem 0.6rem;
+  min-block-size: var(--cairn-target-size);
+  min-inline-size: var(--cairn-target-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 4px;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -824,18 +883,18 @@ starlight-toc a[aria-current="true"] {
 /* 移动端避让底部分页（下一页）按钮 */
 @media (max-width: 50rem) {
   .cairn-dice-tray {
-    bottom: 4.5rem !important;
-    right: 1rem !important;
+    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
   }
 }
 
 /* 全局极简 OSR 返回顶部悬浮钮 */
 #cairn-back-to-top {
   position: fixed;
-  bottom: 1.5rem;
-  left: 1.5rem;
-  width: 38px;
-  height: 38px;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  left: calc(1.5rem + env(safe-area-inset-left, 0px));
+  width: max(38px, var(--cairn-target-size));
+  height: max(38px, var(--cairn-target-size));
   border-radius: 50%;
   background: rgba(46, 45, 52, 0.92);
   border: 1px solid var(--cairn-border-strong);
@@ -918,10 +977,10 @@ starlight-toc a[aria-current="true"] {
 
 .ttrpg-lightbox-close {
   position: fixed;
-  top: 1.25rem;
-  right: 1.5rem;
-  width: 42px;
-  height: 42px;
+  top: calc(1.25rem + env(safe-area-inset-top, 0px));
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  width: max(42px, var(--cairn-target-size));
+  height: max(42px, var(--cairn-target-size));
   border-radius: 50%;
   background: rgba(46, 45, 52, 0.94);
   border: 1px solid var(--cairn-border-strong);
@@ -942,7 +1001,7 @@ starlight-toc a[aria-current="true"] {
 
 #ttrpg-lightbox-toolbar {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   background: rgba(38, 37, 43, 0.94);
@@ -963,6 +1022,8 @@ starlight-toc a[aria-current="true"] {
   border: none;
   color: var(--cairn-text);
   padding: 0.35rem 0.65rem;
+  min-block-size: var(--cairn-target-size);
+  min-inline-size: var(--cairn-target-size);
   border-radius: 18px;
   font-size: 0.82rem;
   font-weight: 500;
@@ -999,4 +1060,39 @@ starlight-toc a[aria-current="true"] {
   display: inline-block;
   margin-left: 2px;
   text-decoration: none !important;
+}
+
+/* Windows Forced Colors (高对比度模式) 系统色兜底 */
+@media (forced-colors: active) {
+  .sidebar-content a[aria-current="page"],
+  nav.sidebar a[aria-current="page"],
+  #starlight__sidebar a[aria-current="page"] {
+    border-left: 3px solid Highlight !important;
+  }
+
+  .cairn-chip-btn.active {
+    border: 2px solid Highlight !important;
+  }
+
+  .dice-roll:focus-visible,
+  .cairn-table-wrap:focus-visible,
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+
+  .cairn-monster-entry {
+    border-left: 3px solid CanvasText;
+  }
+
+  .statblock, aside.monster {
+    border: 1px solid CanvasText;
+    border-left: 4px solid Highlight;
+  }
+
+  #cairn-back-to-top,
+  .ttrpg-lightbox-close,
+  .cairn-table-roll-btn,
+  .cairn-dice-toggle {
+    border: 1px solid ButtonText;
+  }
 }

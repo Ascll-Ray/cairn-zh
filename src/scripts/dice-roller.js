@@ -87,16 +87,20 @@ function ensureDiceTray() {
   toggleBtn.id = 'cairn-dice-toggle';
   toggleBtn.className = 'cairn-dice-toggle';
   toggleBtn.type = 'button';
+  toggleBtn.setAttribute('aria-label', '打开或收起投骰记录面板');
+  toggleBtn.setAttribute('aria-expanded', 'false');
   toggleBtn.innerHTML = '<span>🎲</span> <span id="cairn-dice-last-badge">投骰</span>';
 
   toggleBtn.addEventListener('click', () => {
     state.trayCollapsed = !state.trayCollapsed;
     panel.hidden = state.trayCollapsed;
+    toggleBtn.setAttribute('aria-expanded', String(!state.trayCollapsed));
   });
 
   header.querySelector('#cairn-dice-close').addEventListener('click', () => {
     state.trayCollapsed = true;
     panel.hidden = true;
+    toggleBtn.setAttribute('aria-expanded', 'false');
   });
 
   header.querySelector('#cairn-dice-clear').addEventListener('click', () => {
@@ -302,7 +306,8 @@ function bindDelegatedClick(main) {
       if (hit && hit.row) {
         table.querySelectorAll('.cairn-row-highlight').forEach((el) => el.classList.remove('cairn-row-highlight'));
         hit.row.classList.add('cairn-row-highlight');
-        hit.row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        hit.row.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'nearest' });
         setTimeout(() => hit.row.classList.remove('cairn-row-highlight'), 2000);
       }
 

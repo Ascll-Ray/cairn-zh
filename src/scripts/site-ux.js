@@ -42,7 +42,8 @@ function ensureBackToTopButton() {
     backToTopBtn.setAttribute('aria-label', '返回页面顶部');
     backToTopBtn.textContent = '↑';
     backToTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
     });
     document.body.appendChild(backToTopBtn);
   }
