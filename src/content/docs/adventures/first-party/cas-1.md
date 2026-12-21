@@ -17,7 +17,7 @@ description: "《双湖纷扰》是《石冢》第二版冒险游戏独立冒险
 
 本作品文本采用 [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) 许可协议授权。 
 
-![双湖纷扰封面](/adventures/first-party/img/cas-1/Trouble_in_Twin_Lakes_Cover.webp)
+![双湖纷扰封面](../../../../assets/cas-1/Trouble_in_Twin_Lakes_Cover.webp)
 
 <a id="introduction"></a>
 ## 引言
@@ -182,7 +182,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 
 尽管该地区以相对安全著称，夜间出行仍很危险，因为强盗与夜猫都惯于追击势单力薄的队伍。冒险始于丰收季，恰在最后一茬庄稼收割之后。
 
-![CAS1 地图 v2](/adventures/first-party/img/cas-1/CAS1_Map_v2.webp)
+![CAS1 地图 v2](../../../../assets/cas-1/CAS1_Map_v2.webp)
 
 | d6 | 路上听闻的传闻<br>**每当队伍离开地峡镇时投掷 1d6。重复结果重掷。** |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -220,7 +220,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 
 一座昔日的伐木小镇，如今主要靠从**西湖**捕鱼的收益勉强维持。镇上居民不足三十户。镇上的集市每日上午 8 点至下午 2 点开放，货品与补给颇为可观，包括任何价格低于 10gp 的物品。（见 2e《玩家指南》中的[集市](/players-guide/marketplace/)。）当地特色菜肴包括炸鳕鱼、烤蛙腿和热浆果炖派。渔具（15gp）、沼地鞋（每双 10gp）和防雨衣物（15gp）是热门商品。
 
-![地峡镇](/adventures/first-party/img/cas-1/Isthmus%20Town.webp)
+![地峡镇](../../../../assets/cas-1/Isthmus-Town.webp)
 
 <a id="factions"></a>
 ## 派系
@@ -329,7 +329,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 
 一圈稀稀落落、彼此相隔甚远的破败房屋。这里原是渔村，后来东湖的水变酸了。如今只有穷困的渔夫和倒霉的农夫在此安家。通往**东湖隘口**。
 
-![顿斯顿](/adventures/first-party/img/cas-1/Dunston.webp)
+![顿斯顿](../../../../assets/cas-1/Dunston.webp)
 
 <a id="fashas-farm"></a>
 ## 法夏的农场
@@ -383,7 +383,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 > *突袭*：树枝上传来“嗒—嗒—嗒”预警，锁定队尾（敏捷豁免失败则伤害直扣力量）。
 > *致命伤害*：在目标生还状态下开始啃咬（造成 d4 点力量伤害）。
 
-![石之森](/adventures/first-party/img/cas-1/Stone%20Forest.webp)
+![石之森](../../../../assets/cas-1/Stone-Forest.webp)
 
 <a id="deadmill"></a>
 # 死磨坊
@@ -436,7 +436,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 
 丘陵以东的一片小树林。因其中被附近沼泽雾气笼罩的废弃白塔而得名。经由**东湖隘口**在通往**老磨坊路**的岔口进入。
 
-![白塔沼泽](/adventures/first-party/img/cas-1/White%20Tower%20Fens.webp)
+![白塔沼泽](../../../../assets/cas-1/White-Tower-Fens.webp)
 
 <a id="1-whistlewood"></a>
 ## 1. 哨木
@@ -485,7 +485,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 <a id="temple-of-the-fungal-lizards"></a>
 # 真菌蜥蜴神庙
 
-![真菌蜥蜴神庙](/adventures/first-party/img/cas-1/Temple%20of%20the%20Fungal%20Lizards.webp)
+![真菌蜥蜴神庙](../../../../assets/cas-1/Temple-of-the-Fungal-Lizards.webp)
 <a id="general-information"></a>
 ## 通用信息
 - **无光**。每个房间的角落都伸出带有菱形物件的壁灯（见 **[T7. 光室](#t7-light-room)**）。它们目前是熄灭的。 
@@ -629,7 +629,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 <a id="vuk"></a>
 ## 瓦克
 
-![瓦克](/adventures/first-party/img/cas-1/Vuk.webp)
+![瓦克](../../../../assets/cas-1/Vuk.webp)
 
 一位前女王，千年前其文明走向终结时被同族所杀。她受诅咒缠身于殒命之室，如今意图再度统治这片土地。恢复完整形态时，她是一位七尺高的巫妖女王，面容似鸟，头戴华丽的黄色冠饰。
 
@@ -657,7 +657,7 @@ CAS-1：双湖纷扰是《石冢》第二版冒险游戏独立冒险系列的第
 
 突然，房门打开，另一个人走进房间。又是一阵含混不清的话语，随后两名审问者和蜥蜴人一同冲出房间，重重关上门。观看者低头看向腹部的伤口，随后一切陷入黑暗。
 
-![石块](/adventures/first-party/img/cas-1/Stoneblock.webp)
+![石块](../../../../assets/cas-1/Stoneblock.webp)
 
 <a id="concluding-the-adventure"></a>
 # 冒险结局

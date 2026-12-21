@@ -319,7 +319,7 @@ description: "森林探索是一种探索大片林地的简便方法，通常由
 
 ### 地图
 
-[![点击我！](/img/2e/forest-seed-example.webp "点击放大")](/img/2e/forest-seed-example.webp)
+![点击我！](../../../assets/2e/forest-seed-example.webp "点击放大")
 
 ### 森林
 

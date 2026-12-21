@@ -44,7 +44,37 @@ if (process.env.CF_BEACON) {
   });
 }
 
+function rehypeLcpFirstImage() {
+  return (tree) => {
+    let seenFirst = false;
+    function walk(node) {
+      if (!node || typeof node !== 'object') return;
+      if (node.type === 'element' && node.tagName === 'img') {
+        node.properties = node.properties || {};
+        const line = node.position?.start?.line ?? Infinity;
+        if (!seenFirst && line <= 60) {
+          seenFirst = true;
+          node.properties.loading = 'eager';
+          node.properties.decoding = 'sync';
+          node.properties.fetchpriority = 'high';
+        } else {
+          seenFirst = true;
+          node.properties.loading = 'lazy';
+          node.properties.decoding = 'async';
+        }
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) walk(child);
+      }
+    }
+    walk(tree);
+  };
+}
+
 export default defineConfig({
+  markdown: {
+    rehypePlugins: [rehypeLcpFirstImage],
+  },
   redirects: {
     '/second-edition/players-guide/': '/players-guide/',
     '/second-edition/wardens-guide/': '/wardens-guide/',
@@ -56,6 +86,9 @@ export default defineConfig({
     starlight({
       title: process.env.SRD_TITLE || 'Cairn 第二版规则参考',
       favicon: '/favicon.svg',
+      components: {
+        Head: './src/components/Head.astro',
+      },
       customCss: ['./src/styles/cairn-theme.css', './src/styles/ttrpg-patch.css'],
       head: [
         {
@@ -85,26 +118,6 @@ export default defineConfig({
         {
           tag: 'meta',
           attrs: { name: 'twitter:image', content: '/og-image.png' },
-        },
-        {
-          tag: 'script',
-          attrs: { src: '/scripts/dice-roller.js', defer: true },
-        },
-        {
-          tag: 'script',
-          attrs: { src: '/scripts/lightbox.js', defer: true },
-        },
-        {
-          tag: 'script',
-          attrs: { src: '/scripts/search-ux.js', defer: true },
-        },
-        {
-          tag: 'script',
-          attrs: { src: '/scripts/bestiary-filter.js', defer: true },
-        },
-        {
-          tag: 'script',
-          attrs: { src: '/scripts/site-ux.js', defer: true },
         },
         ...analyticsHead,
       ],

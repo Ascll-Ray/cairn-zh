@@ -44,4 +44,4 @@ description: "节点探险是一种在地图上展示潜在兴趣点的方式，
   - 若穿越*荒野*，加两个轮值。
   - 若为*艰险*的森林地形，加一个轮值。
 
-[![点击查看！](/img/2e/pointcrawl-example-map.png "点击放大")](/img/2e/pointcrawl-example-map.png)
+![点击查看！](../../../assets/2e/pointcrawl-example-map.webp "点击放大")

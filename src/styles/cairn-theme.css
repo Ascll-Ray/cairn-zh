@@ -134,7 +134,7 @@ starlight-theme-select {
   color: #a981ff !important;
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-bottom-color 0.15s ease;
 }
 
 .sl-markdown-content a:not(.btn):not(.cairn-btn):hover {
@@ -147,7 +147,7 @@ starlight-theme-select {
 nav.sidebar a,
 #starlight__sidebar a {
   color: #ded9e2 !important;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
   font-size: 0.915rem;
 }
 
@@ -210,14 +210,6 @@ starlight-toc a[aria-current="true"] {
   background-color: transparent;
 }
 
-.sl-markdown-content thead th {
-  border-bottom: 1px solid #6e6d78 !important;
-  font-weight: 700;
-  color: #ffffff;
-  padding: 0.65rem 0.85rem;
-  background-color: #2e2d33;
-}
-
 .sl-markdown-content td {
   border: none !important;
   border-bottom: 1px solid rgba(68, 67, 77, 0.5) !important;
@@ -231,8 +223,22 @@ starlight-toc a[aria-current="true"] {
 
 .sl-markdown-content td:first-child {
   font-variant-numeric: tabular-nums;
+  font-family: var(--sl-font-mono);
+  white-space: nowrap;
   font-weight: 600;
   color: #a981ff;
+  width: 1%;
+}
+
+.sl-markdown-content thead th {
+  border-bottom: 1px solid #6e6d78 !important;
+  font-weight: 700;
+  color: #ffffff;
+  padding: 0.65rem 0.85rem;
+  background-color: #2e2d33;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
 }
 
 /* ==========================================================================
@@ -256,6 +262,10 @@ starlight-toc a[aria-current="true"] {
   color: #ffffff !important;
   border-bottom: 1px solid #44434d;
   padding-bottom: 0.35rem;
+}
+
+.statblock p, .statblock ul {
+  margin: 0.35rem 0 !important;
 }
 
 /* ==========================================================================
@@ -326,7 +336,7 @@ starlight-toc a[aria-current="true"] {
   font-weight: 600;
   border-radius: 4px;
   text-decoration: none !important;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .cairn-btn-primary {
@@ -350,7 +360,7 @@ starlight-toc a[aria-current="true"] {
 }
 
 /* ==========================================================================
-   TTRPG 实操交互：表格抽骰高亮行与滚动指示
+   TTRPG 实操交互：表格抽骰高亮行与掷骰组件
    ========================================================================== */
 .cairn-row-highlight td {
   background-color: rgba(114, 83, 237, 0.38) !important;
@@ -358,23 +368,189 @@ starlight-toc a[aria-current="true"] {
   transition: background-color 0.25s ease;
 }
 
-#cairn-scroll-indicator {
+.dice-roll {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--sl-font-mono);
+  font-weight: 600;
+  border-bottom: 1px dashed var(--sl-color-text-accent);
+  color: var(--sl-color-text-accent);
+  padding: 0 2px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.dice-roll:hover,
+.dice-roll:focus-visible {
+  color: #ffffff;
+  background-color: rgba(114, 83, 237, 0.25);
+}
+
+.cairn-table-roll-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a981ff;
+  background-color: rgba(114, 83, 237, 0.15);
+  border: 1px solid rgba(114, 83, 237, 0.4);
+  border-radius: 4px;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.cairn-table-roll-btn:hover,
+.cairn-table-roll-btn:focus-visible {
+  background-color: #7253ed;
+  color: #ffffff;
+}
+
+.cairn-dice-tray {
   position: fixed;
-  top: 0;
-  left: 0;
-  height: 2px;
-  background: #7253ed;
-  width: 100%;
-  transform-origin: 0 50%;
-  animation: cairn-scroll-grow auto linear;
-  animation-timeline: scroll();
-  z-index: 10001;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9998;
+  font-family: var(--sl-font);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
   pointer-events: none;
 }
 
-@keyframes cairn-scroll-grow {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+.cairn-dice-panel:not([hidden]) {
+  display: flex;
+}
+
+.cairn-dice-panel {
+  width: 260px;
+  background: #1f1e24;
+  border: 1px solid #44434d;
+  border-radius: 6px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+  padding: 0.75rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: auto;
+  color: #e6e1e8;
+  font-size: 0.875rem;
+}
+
+.cairn-dice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #3c3b44;
+  padding-bottom: 0.4rem;
+}
+
+.cairn-dice-title {
+  font-size: 0.85rem;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cairn-dice-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cairn-dice-action-btn {
+  background: none;
+  border: none;
+  color: #9e9da6;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 2px;
+}
+
+.cairn-dice-close-btn {
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.cairn-dice-action-btn:hover {
+  color: #ffffff;
+}
+
+.cairn-dice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 190px;
+  overflow-y: auto;
+}
+
+.cairn-dice-empty {
+  color: #6e6d78;
+  font-size: 0.775rem;
+  text-align: center;
+  padding: 0.75rem 0;
+}
+
+.cairn-dice-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid #2e2d33;
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cairn-dice-item.is-latest {
+  background: rgba(114, 83, 237, 0.15);
+  border-color: rgba(114, 83, 237, 0.4);
+}
+
+.cairn-dice-item-title {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: #e6e1e8;
+}
+
+.cairn-dice-item.is-latest .cairn-dice-item-title {
+  color: #a981ff;
+}
+
+.cairn-dice-item-detail {
+  font-size: 0.7rem;
+  color: #9e9da6;
+  font-family: var(--sl-font-mono);
+}
+
+.cairn-dice-item-result {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: var(--sl-font-mono);
+}
+
+.cairn-dice-toggle {
+  background: #2e2d33;
+  border: 1px solid #44434d;
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.cairn-dice-toggle:hover {
+  border-color: #7253ed;
+  color: #a981ff;
 }
 
 /* ==========================================================================
@@ -422,17 +598,108 @@ starlight-toc a[aria-current="true"] {
   border-radius: 6px;
 }
 
+.cairn-bestiary-search-wrap {
+  position: relative;
+  margin-bottom: 0.85rem;
+}
+
 .cairn-bestiary-search {
   width: 100%;
-  padding: 0.6rem 0.85rem;
+  padding: 0.6rem 2.2rem 0.6rem 0.85rem;
   background-color: #18171b;
   border: 1px solid #44434d;
   border-radius: 4px;
   color: #ffffff;
   font-size: 0.95rem;
   caret-color: #a981ff;
-  margin-bottom: 0.85rem;
-  transition: all 0.15s ease;
+  margin-bottom: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cairn-bestiary-clear {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #9e9da6;
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 2px 6px;
+  line-height: 1;
+  transition: color 0.15s ease;
+}
+
+.cairn-bestiary-clear:hover {
+  color: #ffffff;
+}
+
+.cairn-bestiary-clear[hidden],
+.cairn-monster-entry[hidden] {
+  display: none;
+}
+
+.cairn-bestiary-empty:not([hidden]) {
+  display: block;
+}
+
+.cairn-bestiary-empty {
+  border: 1px dashed #44434d;
+  border-radius: 6px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: #9e9da6;
+  margin: 2rem 0;
+  background: rgba(31, 30, 36, 0.5);
+}
+
+.cairn-bestiary-empty-icon {
+  font-size: 1.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.cairn-bestiary-empty-title {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.35rem;
+}
+
+.cairn-bestiary-empty-desc {
+  font-size: 0.825rem;
+  margin-bottom: 1rem;
+  color: #8f8e99;
+}
+
+.cairn-bestiary-reset-btn {
+  background: #7253ed;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  font-size: 0.825rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+}
+
+.cairn-bestiary-reset-btn:hover {
+  background: #8b6ff7;
+}
+
+.cairn-bestiary-cat-active {
+  color: #a981ff;
+}
+
+.cairn-monster-en {
+  color: #a7a5af;
+  font-size: 0.8rem;
+}
+
+.cairn-monster-back-wrap {
+  text-align: right;
+  margin-top: 0.6rem;
 }
 
 .cairn-bestiary-search:focus {
@@ -456,7 +723,7 @@ starlight-toc a[aria-current="true"] {
   padding: 0.25rem 0.6rem;
   border-radius: 4px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   font-weight: 500;
 }
 
@@ -574,15 +841,130 @@ starlight-toc a[aria-current="true"] {
   border-color: #a981ff;
 }
 
-/* 骰子托盘收起状态下，再次投骰的悬浮胶囊呼吸发光反馈 */
-@keyframes cairnDicePulse {
-  0% { box-shadow: 0 0 0 0 rgba(114, 83, 237, 0.7); transform: scale(1); }
-  50% { box-shadow: 0 0 0 8px rgba(114, 83, 237, 0); transform: scale(1.05); }
-  100% { box-shadow: 0 0 0 0 rgba(114, 83, 237, 0); transform: scale(1); }
+/* ==========================================================================
+   原生 <dialog> 图片放大灯箱 (Lightbox)
+   ========================================================================== */
+#ttrpg-lightbox-overlay {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: 92vw;
+  max-height: 88vh;
+  overflow: visible;
+  margin: auto;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.cairn-pulse {
-  animation: cairnDicePulse 0.4s ease-out;
+#ttrpg-lightbox-overlay[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ttrpg-lightbox-overlay:modal {
+  overscroll-behavior: contain;
+}
+
+#ttrpg-lightbox-overlay::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(18, 17, 21, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ttrpg-lightbox-img {
+  max-width: 92vw;
+  max-height: 88vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 16px 54px rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center center;
+  touch-action: none;
+  cursor: zoom-in;
+}
+
+.ttrpg-lightbox-img.is-active {
+  will-change: transform;
+}
+
+.ttrpg-lightbox-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(39, 38, 43, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.ttrpg-lightbox-close:hover {
+  background-color: #7253ed;
+  transform: scale(1.08);
+}
+
+#ttrpg-lightbox-toolbar {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(26, 25, 30, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 28px;
+  padding: 0.3rem 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
+  user-select: none;
+}
+
+.ttrpg-lightbox-tool-btn {
+  background: transparent;
+  border: none;
+  color: #ded9e2;
+  padding: 0.35rem 0.65rem;
+  border-radius: 18px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  line-height: 1;
+}
+
+.ttrpg-lightbox-tool-btn:hover {
+  background-color: rgba(114, 83, 237, 0.35);
+  color: #ffffff;
+}
+
+.ttrpg-lightbox-reset-btn {
+  min-width: 78px;
+}
+
+.ttrpg-lightbox-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 0.15rem;
 }
 
 /* 正文外部链接 ↗ 视觉标识 */

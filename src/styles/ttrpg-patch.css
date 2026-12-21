@@ -1,76 +1,5 @@
 /* ==========================================================================
-   1. 零侵入 Booktabs 表格 (防移动端撑裂 + 防桌面端短表坍缩)
-   ========================================================================== */
-.sl-markdown-content table {
-  display: block;
-  width: max-content;
-  min-width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  border-top: 2px solid var(--sl-color-text);
-  border-bottom: 2px solid var(--sl-color-text);
-  border-collapse: collapse;
-  margin: 1.75rem 0;
-  font-size: 0.925rem;
-}
-
-.sl-markdown-content tr:nth-child(2n) {
-  background-color: transparent !important;
-}
-
-.sl-markdown-content th,
-.sl-markdown-content td {
-  border: none !important;
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-.sl-markdown-content thead th {
-  border-bottom: 1px solid var(--sl-color-text) !important;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-}
-
-.sl-markdown-content td:first-child {
-  font-variant-numeric: tabular-nums;
-  font-family: var(--sl-font-mono);
-  white-space: nowrap;
-  font-weight: 600;
-  width: 1%;
-}
-
-/* ==========================================================================
-   3. OSR 怪物/NPC 属性卡 (配合内部空行触发 Remark 解析)
-   ========================================================================== */
-.statblock {
-  border-top: 3px double var(--sl-color-text);
-  border-bottom: 3px double var(--sl-color-text);
-  background-color: var(--sl-color-gray-6);
-  padding: 1rem 1.25rem;
-  margin: 1.5rem 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.statblock h4 {
-  margin: 0 0 0.35rem 0 !important;
-  font-size: 1.05rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--sl-color-gray-5);
-  padding-bottom: 0.25rem;
-}
-
-.statblock p, .statblock ul {
-  margin: 0.35rem 0 !important;
-}
-
-/* ==========================================================================
-   4. 木刻版画双模态融合与跨语言首字下沉
+   1. 木刻版画双模态融合与跨语言首字下沉
    ========================================================================== */
 .woodcut-frame {
   border: 1px solid var(--sl-color-gray-5);
@@ -109,11 +38,15 @@
 }
 
 /* ==========================================================================
-   5. 图像加载态与防抖骨架 (Prevent Cumulative Layout Shift)
+   2. 长列表离屏渲染优化与图像加载态
    ========================================================================== */
-.sl-markdown-content img,
-.woodcut-frame img {
+.cairn-monster-entry {
   content-visibility: auto;
+  contain-intrinsic-block-size: auto 420px;
+}
+
+.sl-markdown-content img {
+  cursor: zoom-in;
   transition: opacity 0.25s ease-in-out;
 }
 

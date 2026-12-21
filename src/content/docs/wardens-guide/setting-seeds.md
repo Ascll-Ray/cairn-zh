@@ -11,7 +11,7 @@ description: "以下流程旨在帮助创建设定 种子 ：一支冒险队伍�
 
 开始之前，请查看此示例（点击它）：
 
-[![点击我！](/img/2e/setting-seed-example.webp "点击放大")](/img/2e/setting-seed-example.webp)
+![点击我！](../../../assets/2e/setting-seed-example.webp "点击放大")
 
 ## 领域
 

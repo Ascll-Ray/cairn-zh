@@ -410,7 +410,7 @@ description: "对你设定中的任何地城兴趣点都遵循此流程。参考
 
 ### 地图
 
-[![点我！](/img/2e/dungeon-seed-example.webp "点击放大")](/img/2e/dungeon-seed-example.webp)
+![点我！](../../../assets/2e/dungeon-seed-example.webp "点击放大")
 
 ### 破碎神庙
 
