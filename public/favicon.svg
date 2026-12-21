@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
   <style>
-    .bg { fill: #100f0f; }
-    .fg { fill: none; stroke: #cecdc3; stroke-width: 1.5; stroke-linejoin: round; }
-    .core { fill: #d0a215; }
+    .bg { fill: #26252b; }
+    .fg { fill: none; stroke: #e3e9f0; stroke-width: 1.5; stroke-linejoin: round; }
+    .core { fill: #f2c488; }
     @media (prefers-color-scheme: light) {
       .bg { fill: #fffcf0; }
-      .fg { stroke: #100f0f; }
-      .core { fill: #ad8301; }
+      .fg { stroke: #26252b; }
+      .core { fill: #9a6b24; }
     }
   </style>
   <rect width="32" height="32" rx="6" class="bg"/>

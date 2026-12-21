@@ -1,0 +1,9 @@
+---
+// Force dark-only theme to match upstream cairnrpg.com and keep color-scheme locked to dark.
+---
+<script is:inline>
+  document.documentElement.dataset.theme = 'dark';
+  window.StarlightThemeProvider = {
+    updatePickers() {},
+  };
+</script>

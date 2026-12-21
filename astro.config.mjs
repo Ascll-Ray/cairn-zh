@@ -88,6 +88,8 @@ export default defineConfig({
       favicon: '/favicon.svg',
       components: {
         Head: './src/components/Head.astro',
+        ThemeProvider: './src/components/ThemeProvider.astro',
+        ThemeSelect: './src/components/ThemeSelect.astro',
       },
       customCss: ['./src/styles/cairn-theme.css', './src/styles/ttrpg-patch.css'],
       head: [

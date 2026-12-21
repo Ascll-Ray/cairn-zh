@@ -120,9 +120,9 @@ function pulseToggleButton() {
 
   toggleBtn.animate(
     [
-      { boxShadow: '0 0 0 0 rgba(114, 83, 237, 0.7)', transform: 'scale(1)' },
-      { boxShadow: '0 0 0 8px rgba(114, 83, 237, 0)', transform: 'scale(1.05)' },
-      { boxShadow: '0 0 0 0 rgba(114, 83, 237, 0)', transform: 'scale(1)' },
+      { boxShadow: '0 0 0 0 rgba(242, 196, 136, 0.7)', transform: 'scale(1)' },
+      { boxShadow: '0 0 0 8px rgba(242, 196, 136, 0)', transform: 'scale(1.05)' },
+      { boxShadow: '0 0 0 0 rgba(242, 196, 136, 0)', transform: 'scale(1)' },
     ],
     { duration: 400, easing: 'ease-out' }
   );
