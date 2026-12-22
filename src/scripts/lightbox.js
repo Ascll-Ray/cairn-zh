@@ -98,12 +98,14 @@ function installClosedByFallback(el) {
   });
 }
 
-function createToolBtn(html, title, onClick) {
+function createToolBtn(html, title, onClick, ariaLabel = '') {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ttrpg-lightbox-tool-btn';
   btn.title = title;
-  btn.setAttribute('aria-label', title);
+  if (ariaLabel) {
+    btn.setAttribute('aria-label', ariaLabel);
+  }
   btn.innerHTML = html;
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -143,7 +145,8 @@ function initLightbox() {
   const zoomOutBtn = createToolBtn(
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
     '缩小 (滚轮向下)',
-    () => setZoom(scale - 0.25, true)
+    () => setZoom(scale - 0.25, true),
+    '缩小 (滚轮向下)'
   );
 
   zoomResetBtn = createToolBtn('100% 重置', '点击重置原始大小与居中', () => resetZoom(true));
@@ -152,14 +155,15 @@ function initLightbox() {
   const zoomInBtn = createToolBtn(
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
     '放大 (滚轮向上)',
-    () => setZoom(scale + 0.25, true)
+    () => setZoom(scale + 0.25, true),
+    '放大 (滚轮向上)'
   );
 
   const divider = document.createElement('span');
   divider.className = 'ttrpg-lightbox-divider';
 
   const closeToolBtn = createToolBtn(
-    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>关闭</span>',
+    '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>关闭</span>',
     '关闭 (ESC)',
     closeLightbox
   );
