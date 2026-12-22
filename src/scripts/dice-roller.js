@@ -6,6 +6,9 @@ const state = {
   trayCollapsed: true,
 };
 
+let escapeListenerBound = false;
+let statusRafId = null;
+
 const tableMetaMap = new WeakMap();
 
 function rollFormula(formula) {
@@ -53,13 +56,33 @@ function rollFormula(formula) {
   return { total, detail: details.join(' ') };
 }
 
+function closeDicePanel(restoreFocus = false) {
+  state.trayCollapsed = true;
+  const panel = document.getElementById('cairn-dice-panel');
+  const toggleBtn = document.getElementById('cairn-dice-toggle');
+  if (panel) panel.hidden = true;
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) toggleBtn.focus();
+  }
+}
+
 function ensureDiceTray() {
   let tray = document.getElementById('cairn-dice-tray');
   if (tray) return tray;
 
+  state.trayCollapsed = true;
+
   tray = document.createElement('div');
   tray.id = 'cairn-dice-tray';
   tray.className = 'cairn-dice-tray';
+
+  const status = document.createElement('div');
+  status.id = 'cairn-dice-status';
+  status.className = 'cairn-sr-only';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.setAttribute('aria-atomic', 'true');
 
   const panel = document.createElement('div');
   panel.id = 'cairn-dice-panel';
@@ -69,10 +92,10 @@ function ensureDiceTray() {
   const header = document.createElement('div');
   header.className = 'cairn-dice-header';
   header.innerHTML = `
-    <strong class="cairn-dice-title"><span>🎲</span> 投骰记录</strong>
+    <strong class="cairn-dice-title"><span aria-hidden="true">🎲</span> 投骰记录</strong>
     <div class="cairn-dice-actions">
       <button id="cairn-dice-clear" type="button" class="cairn-dice-action-btn">清空</button>
-      <button id="cairn-dice-close" type="button" class="cairn-dice-action-btn cairn-dice-close-btn" aria-label="收起投骰记录">✕</button>
+      <button id="cairn-dice-close" type="button" class="cairn-dice-action-btn cairn-dice-close-btn" aria-label="收起投骰记录"><span aria-hidden="true">✕</span></button>
     </div>
   `;
 
@@ -100,10 +123,27 @@ function ensureDiceTray() {
   });
 
   header.querySelector('#cairn-dice-close').addEventListener('click', () => {
-    state.trayCollapsed = true;
-    panel.hidden = true;
-    toggleBtn.setAttribute('aria-expanded', 'false');
+    closeDicePanel(true);
   });
+
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !state.trayCollapsed && !panel.hidden) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDicePanel(true);
+    }
+  });
+
+  if (!escapeListenerBound) {
+    escapeListenerBound = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || state.trayCollapsed) return;
+      const currentPanel = document.getElementById('cairn-dice-panel');
+      if (!currentPanel || currentPanel.hidden) return;
+      e.preventDefault();
+      closeDicePanel(true);
+    });
+  }
 
   header.querySelector('#cairn-dice-clear').addEventListener('click', () => {
     state.history = [];
@@ -112,9 +152,11 @@ function ensureDiceTray() {
     if (badge) badge.textContent = '投骰';
   });
 
+  tray.appendChild(status);
   tray.appendChild(panel);
   tray.appendChild(toggleBtn);
   document.body.appendChild(tray);
+  renderDiceList();
 
   return tray;
 }
@@ -148,8 +190,19 @@ function addDiceRecord(title, resultStr, detailStr) {
     panel.hidden = false;
   }
 
+  const summary = `${title}: ${resultStr}`;
   const badge = document.getElementById('cairn-dice-last-badge');
-  if (badge) badge.textContent = `${title}: ${resultStr}`;
+  if (badge) badge.textContent = summary;
+
+  const status = document.getElementById('cairn-dice-status');
+  if (status) {
+    if (statusRafId !== null) cancelAnimationFrame(statusRafId);
+    status.textContent = '';
+    statusRafId = requestAnimationFrame(() => {
+      status.textContent = summary;
+      statusRafId = null;
+    });
+  }
 
   pulseToggleButton();
   renderDiceList();
@@ -271,7 +324,7 @@ function hydrateTableRollers(main) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'cairn-table-roll-btn';
-    btn.textContent = '🎲 投点';
+    btn.innerHTML = '<span aria-hidden="true">🎲</span> 投点';
     btn.title = `随机投掷此表 (${diceFormula})`;
     thFirst.appendChild(btn);
   });
@@ -321,6 +374,7 @@ function bindDelegatedClick(main) {
 export function initDiceRoller() {
   const main = document.querySelector('.sl-markdown-content');
   if (!main) return;
+  ensureDiceTray();
   bindDelegatedClick(main);
   hydrateDiceNodes(main);
   hydrateTableRollers(main);
