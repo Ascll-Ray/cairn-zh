@@ -3,6 +3,14 @@ let overlayImg = null;
 let toolbar = null;
 let closeBtn = null;
 let zoomResetBtn = null;
+let panGroup = null;
+let panDivider = null;
+let panButtons = [];
+let lastFocusedElement = null;
+
+const PAN_STEP = 80;
+const PAN_STEP_FAST = 160;
+const DEFAULT_ALT = 'Enlarged TTRPG Map / Illustration';
 
 // Zoom & Pan State
 let scale = 1.0;
@@ -20,6 +28,22 @@ let downY = 0;
 let touchStartDist = 0;
 let touchStartScale = 1.0;
 
+function updatePanControls() {
+  const canPan = scale > 1.02;
+  if (!canPan && panGroup && panGroup.contains(document.activeElement) && zoomResetBtn) {
+    zoomResetBtn.focus({ preventScroll: true });
+  }
+  if (panGroup) {
+    panGroup.hidden = !canPan;
+  }
+  if (panDivider) {
+    panDivider.hidden = !canPan;
+  }
+  panButtons.forEach((btn) => {
+    btn.disabled = !canPan;
+  });
+}
+
 function updateTransform(animate = false) {
   if (!overlayImg) return;
   overlayImg.style.transition = animate
@@ -36,6 +60,8 @@ function updateTransform(animate = false) {
   } else {
     overlayImg.style.cursor = 'zoom-in';
   }
+
+  updatePanControls();
 }
 
 function clampTranslation() {
@@ -44,6 +70,14 @@ function clampTranslation() {
   const maxDragY = Math.max(0, (overlayImg.offsetHeight * scale - window.innerHeight) / 2) + 120;
   translateX = Math.max(-maxDragX, Math.min(maxDragX, translateX));
   translateY = Math.max(-maxDragY, Math.min(maxDragY, translateY));
+}
+
+function panBy(dx, dy, animate = true) {
+  if (scale <= 1.02) return;
+  translateX += dx;
+  translateY += dy;
+  clampTranslation();
+  updateTransform(animate);
 }
 
 function setZoom(newScale, animate = true) {
@@ -122,7 +156,7 @@ function initLightbox() {
 
   overlayImg = document.createElement('img');
   overlayImg.className = 'ttrpg-lightbox-img';
-  overlayImg.alt = 'Enlarged TTRPG Map / Illustration';
+  overlayImg.alt = DEFAULT_ALT;
   overlayImg.setAttribute('draggable', 'false');
 
   closeBtn = document.createElement('button');
@@ -131,7 +165,7 @@ function initLightbox() {
   closeBtn.setAttribute('aria-label', '关闭图片 (ESC 或点击外侧背景)');
   closeBtn.title = '关闭 (ESC)';
   closeBtn.innerHTML =
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+    '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
   closeBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     closeLightbox();
@@ -139,27 +173,79 @@ function initLightbox() {
 
   toolbar = document.createElement('div');
   toolbar.id = 'ttrpg-lightbox-toolbar';
+  toolbar.setAttribute('role', 'toolbar');
+  toolbar.setAttribute('aria-label', '图片查看控制');
 
   const zoomOutBtn = createToolBtn(
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
-    '缩小 (滚轮向下)',
+    '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    '缩小 (-)',
     () => setZoom(scale - 0.25, true)
   );
 
-  zoomResetBtn = createToolBtn('100% 重置', '点击重置原始大小与居中', () => resetZoom(true));
+  zoomResetBtn = createToolBtn('100% 重置', '重置原始大小与居中 (0)', () => resetZoom(true));
   zoomResetBtn.classList.add('ttrpg-lightbox-reset-btn');
 
   const zoomInBtn = createToolBtn(
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
-    '放大 (滚轮向上)',
+    '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+    '放大 (+)',
     () => setZoom(scale + 0.25, true)
   );
+
+  panDivider = document.createElement('span');
+  panDivider.className = 'ttrpg-lightbox-divider';
+  panDivider.hidden = true;
+
+  panGroup = document.createElement('div');
+  panGroup.className = 'ttrpg-lightbox-pan-group';
+  panGroup.setAttribute('role', 'group');
+  panGroup.setAttribute('aria-label', '平移控制');
+  panGroup.hidden = true;
+
+  const panSpecs = [
+    {
+      dir: 'up',
+      label: '向上平移 (↑)',
+      svg: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>',
+      dx: 0,
+      dy: PAN_STEP,
+    },
+    {
+      dir: 'down',
+      label: '向下平移 (↓)',
+      svg: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+      dx: 0,
+      dy: -PAN_STEP,
+    },
+    {
+      dir: 'left',
+      label: '向左平移 (←)',
+      svg: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+      dx: PAN_STEP,
+      dy: 0,
+    },
+    {
+      dir: 'right',
+      label: '向右平移 (→)',
+      svg: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+      dx: -PAN_STEP,
+      dy: 0,
+    },
+  ];
+
+  panButtons = panSpecs.map(({ dir, label, svg, dx, dy }) => {
+    const btn = createToolBtn(svg, label, () => panBy(dx, dy, true));
+    btn.classList.add('ttrpg-lightbox-pan-btn');
+    btn.dataset.pan = dir;
+    btn.disabled = true;
+    panGroup.appendChild(btn);
+    return btn;
+  });
 
   const divider = document.createElement('span');
   divider.className = 'ttrpg-lightbox-divider';
 
   const closeToolBtn = createToolBtn(
-    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>关闭</span>',
+    '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg><span>关闭</span>',
     '关闭 (ESC)',
     closeLightbox
   );
@@ -167,6 +253,8 @@ function initLightbox() {
   toolbar.appendChild(zoomOutBtn);
   toolbar.appendChild(zoomResetBtn);
   toolbar.appendChild(zoomInBtn);
+  toolbar.appendChild(panDivider);
+  toolbar.appendChild(panGroup);
   toolbar.appendChild(divider);
   toolbar.appendChild(closeToolBtn);
 
@@ -174,6 +262,54 @@ function initLightbox() {
   dialog.appendChild(closeBtn);
   dialog.appendChild(toolbar);
   document.body.appendChild(dialog);
+
+  dialog.addEventListener('keydown', (e) => {
+    if (!dialog.open || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = e.shiftKey ? PAN_STEP_FAST : PAN_STEP;
+
+    switch (e.key) {
+      case '+':
+      case '=':
+        e.preventDefault();
+        setZoom(scale + 0.25, true);
+        break;
+      case '-':
+      case '_':
+        e.preventDefault();
+        setZoom(scale - 0.25, true);
+        break;
+      case '0':
+        e.preventDefault();
+        resetZoom(true);
+        break;
+      case 'ArrowUp':
+        if (scale > 1.02) {
+          e.preventDefault();
+          panBy(0, step, true);
+        }
+        break;
+      case 'ArrowDown':
+        if (scale > 1.02) {
+          e.preventDefault();
+          panBy(0, -step, true);
+        }
+        break;
+      case 'ArrowLeft':
+        if (scale > 1.02) {
+          e.preventDefault();
+          panBy(step, 0, true);
+        }
+        break;
+      case 'ArrowRight':
+        if (scale > 1.02) {
+          e.preventDefault();
+          panBy(-step, 0, true);
+        }
+        break;
+      default:
+        break;
+    }
+  });
 
   overlayImg.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -292,19 +428,37 @@ function initLightbox() {
     resetZoom(false);
     overlayImg.classList.remove('is-active');
     overlayImg.removeAttribute('src');
+
+    const focusTarget = lastFocusedElement;
+    lastFocusedElement = null;
+    if (focusTarget && focusTarget.isConnected && typeof focusTarget.focus === 'function') {
+      focusTarget.focus();
+    }
   });
 
   installClosedByFallback(dialog);
 }
 
-export function openLightbox(src, alt) {
+export function openLightbox(src, alt, triggerEl = null) {
   initLightbox();
+  lastFocusedElement =
+    triggerEl instanceof HTMLElement
+      ? triggerEl
+      : document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
   resetZoom(false);
   overlayImg.src = src;
-  if (alt) overlayImg.alt = alt;
+  const trimmedAlt = (alt || '').trim();
+  overlayImg.alt = trimmedAlt || DEFAULT_ALT;
+  dialog.setAttribute('aria-label', trimmedAlt ? `图片放大预览：${trimmedAlt}` : '图片放大预览');
   overlayImg.classList.add('is-active');
   if (!dialog.open) {
     dialog.showModal();
   }
   updateTransform(false);
+  if (closeBtn) {
+    closeBtn.focus({ preventScroll: true });
+  }
 }

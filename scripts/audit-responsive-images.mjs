@@ -123,14 +123,14 @@ function auditLightboxFallback() {
   }
 
   const firstArg = callMatch[1].split(',')[0];
-  const srcIndex = firstArg.indexOf('target.src');
-  const currentSrcIndex = firstArg.indexOf('target.currentSrc');
+  const srcMatch = firstArg.match(/\b[A-Za-z_$][\w$]*\.src\b/);
+  const currentSrcMatch = firstArg.match(/\b[A-Za-z_$][\w$]*\.currentSrc\b/);
 
-  if (srcIndex === -1) {
-    errors.push(`openLightbox() in src/scripts/main.js must reference target.src (found: ${firstArg.trim()}).`);
-  } else if (currentSrcIndex !== -1 && currentSrcIndex < srcIndex) {
+  if (!srcMatch) {
+    errors.push(`openLightbox() in src/scripts/main.js must reference .src (found: ${firstArg.trim()}).`);
+  } else if (currentSrcMatch && currentSrcMatch.index < srcMatch.index) {
     errors.push(
-      `openLightbox() in src/scripts/main.js passes target.currentSrc ahead of target.src (found: ${firstArg.trim()}).`
+      `openLightbox() in src/scripts/main.js passes .currentSrc ahead of .src (found: ${firstArg.trim()}).`
     );
   }
 
