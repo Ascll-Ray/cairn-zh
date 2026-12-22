@@ -72,7 +72,7 @@ function bindLightboxLoader() {
     e.preventDefault();
     e.stopPropagation();
     const { openLightbox } = await import('./lightbox.js');
-    openLightbox(img.currentSrc || img.src, img.alt, trigger);
+    openLightbox(img.dataset.fullSrc || img.src || img.currentSrc, img.alt, trigger);
   });
 }
 
