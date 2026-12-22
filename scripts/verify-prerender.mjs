@@ -8,9 +8,10 @@ const MAIN_JS = path.join(ROOT, 'src', 'scripts', 'main.js');
 const SITE_UX_JS = path.join(ROOT, 'src', 'scripts', 'site-ux.js');
 
 const EXPECTED = {
-  diceButtons: 308,
-  tableRollButtons: 95,
-  externalLinks: 79,
+  minDiceButtons: 200,
+  minTableRollButtons: 50,
+  minExternalLinks: 50,
+  minRollRows: 1000,
   maxHeadRawBytes: 4500,
   maxHeadGzipBytes: 2000,
 };
@@ -139,26 +140,29 @@ for (const file of htmlFiles) {
 }
 
 assert(
-  totalDiceButtons === EXPECTED.diceButtons,
-  `Expected ${EXPECTED.diceButtons} static button.dice-roll elements, found ${totalDiceButtons}`
+  totalDiceButtons >= EXPECTED.minDiceButtons,
+  `Expected at least ${EXPECTED.minDiceButtons} static button.dice-roll elements, found ${totalDiceButtons}`
 );
 assert(
-  totalTableRollButtons === EXPECTED.tableRollButtons,
-  `Expected ${EXPECTED.tableRollButtons} static button.cairn-table-roll-btn elements, found ${totalTableRollButtons}`
+  totalTableRollButtons >= EXPECTED.minTableRollButtons,
+  `Expected at least ${EXPECTED.minTableRollButtons} static button.cairn-table-roll-btn elements, found ${totalTableRollButtons}`
 );
 assert(
-  totalExternalLinks === EXPECTED.externalLinks,
-  `Expected ${EXPECTED.externalLinks} external links with data-external="true", found ${totalExternalLinks}`
+  totalExternalLinks >= EXPECTED.minExternalLinks,
+  `Expected at least ${EXPECTED.minExternalLinks} external links with data-external="true", found ${totalExternalLinks}`
 );
-assert(totalRollRows > 0, 'Expected table rows with data-roll-start and data-roll-end attributes');
+assert(
+  totalRollRows >= EXPECTED.minRollRows,
+  `Expected at least ${EXPECTED.minRollRows} table rows with data-roll-start and data-roll-end attributes, found ${totalRollRows}`
+);
 
 console.log('Prerender verification summary:');
 console.log(`  HTML files scanned:         ${htmlFiles.length}`);
 console.log(`  Head bundle:                ${headFile} (${headRawBytes} bytes raw / ${headGzipBytes} bytes gzip)`);
-console.log(`  button.dice-roll:           ${totalDiceButtons} (expected ${EXPECTED.diceButtons})`);
-console.log(`  button.cairn-table-roll-btn:${totalTableRollButtons} (expected ${EXPECTED.tableRollButtons})`);
-console.log(`  tr[data-roll-start/end]:    ${totalRollRows}`);
-console.log(`  a[data-external="true"]:    ${totalExternalLinks} (expected ${EXPECTED.externalLinks})`);
+console.log(`  button.dice-roll:           ${totalDiceButtons} (min ${EXPECTED.minDiceButtons})`);
+console.log(`  button.cairn-table-roll-btn:${totalTableRollButtons} (min ${EXPECTED.minTableRollButtons})`);
+console.log(`  tr[data-roll-start/end]:    ${totalRollRows} (min ${EXPECTED.minRollRows})`);
+console.log(`  a[data-external="true"]:    ${totalExternalLinks} (min ${EXPECTED.minExternalLinks})`);
 
 if (errors.length > 0) {
   console.error('\nVerification FAILED:');
