@@ -104,10 +104,11 @@ function ensureDiceTray() {
   toggleBtn.id = 'cairn-dice-toggle';
   toggleBtn.className = 'cairn-dice-toggle';
   toggleBtn.type = 'button';
-  toggleBtn.setAttribute('aria-label', '打开或收起投骰记录面板');
-  toggleBtn.setAttribute('aria-expanded', 'false');
+  toggleBtn.title = '打开或收起投骰记录面板';
   toggleBtn.setAttribute('aria-controls', 'cairn-dice-panel');
-  toggleBtn.innerHTML = '<span aria-hidden="true">🎲</span> <span id="cairn-dice-last-badge">投骰</span>';
+  toggleBtn.setAttribute('aria-expanded', 'false');
+  toggleBtn.innerHTML =
+    '<span aria-hidden="true">🎲</span> <span id="cairn-dice-last-badge">投骰</span><span class="sr-only"> 打开或收起投骰记录面板</span>';
 
   toggleBtn.addEventListener('click', () => {
     state.trayCollapsed = !state.trayCollapsed;

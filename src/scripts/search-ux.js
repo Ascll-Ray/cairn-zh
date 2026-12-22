@@ -1,4 +1,10 @@
 export function initSearchUX() {
+  const openBtns = document.querySelectorAll('button[data-open-modal]');
+  openBtns.forEach((btn) => {
+    const kbd = btn.querySelector(':scope > kbd');
+    if (kbd) kbd.setAttribute('aria-hidden', 'true');
+  });
+
   const dialog = document.querySelector('site-search dialog');
   if (!dialog || dialog.dataset.uxBound) return;
   dialog.dataset.uxBound = 'true';
@@ -27,7 +33,6 @@ export function initSearchUX() {
 
   observer.observe(dialog, { attributes: true });
 
-  const openBtns = document.querySelectorAll('button[data-open-modal]');
   openBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       setTimeout(focusInput, 50);
