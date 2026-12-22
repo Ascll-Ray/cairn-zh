@@ -471,6 +471,18 @@ starlight-toc a[aria-current="true"] {
   color: var(--cairn-on-accent);
 }
 
+.cairn-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .cairn-dice-tray {
   position: fixed;
   bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
