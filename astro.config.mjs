@@ -255,7 +255,15 @@ function rehypeTableRollers() {
                 dataFormula: diceFormula,
                 title: `随机投掷此表 (${diceFormula})`,
               },
-              children: [{ type: 'text', value: '🎲 投点' }],
+              children: [
+                {
+                  type: 'element',
+                  tagName: 'span',
+                  properties: { ariaHidden: 'true' },
+                  children: [{ type: 'text', value: '🎲' }],
+                },
+                { type: 'text', value: ' 投点' },
+              ],
             });
           }
         }

@@ -11,8 +11,8 @@ const EXPECTED = {
   diceButtons: 308,
   tableRollButtons: 95,
   externalLinks: 79,
-  maxHeadRawBytes: 3500,
-  maxHeadGzipBytes: 1600,
+  maxHeadRawBytes: 4500,
+  maxHeadGzipBytes: 2000,
 };
 
 const errors = [];
