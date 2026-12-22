@@ -119,7 +119,6 @@ export default defineConfig({
       favicon: '/favicon.svg',
       components: {
         Head: './src/components/Head.astro',
-        Search: './src/components/Search.astro',
         ThemeProvider: './src/components/ThemeProvider.astro',
         ThemeSelect: './src/components/ThemeSelect.astro',
       },
