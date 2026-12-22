@@ -132,12 +132,14 @@ function installClosedByFallback(el) {
   });
 }
 
-function createToolBtn(html, title, onClick) {
+function createToolBtn(html, title, onClick, ariaLabel = '') {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'ttrpg-lightbox-tool-btn';
   btn.title = title;
-  btn.setAttribute('aria-label', title);
+  if (ariaLabel) {
+    btn.setAttribute('aria-label', ariaLabel);
+  }
   btn.innerHTML = html;
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -179,7 +181,8 @@ function initLightbox() {
   const zoomOutBtn = createToolBtn(
     '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
     '缩小 (-)',
-    () => setZoom(scale - 0.25, true)
+    () => setZoom(scale - 0.25, true),
+    '缩小 (-)'
   );
 
   zoomResetBtn = createToolBtn('100% 重置', '重置原始大小与居中 (0)', () => resetZoom(true));
@@ -188,7 +191,8 @@ function initLightbox() {
   const zoomInBtn = createToolBtn(
     '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
     '放大 (+)',
-    () => setZoom(scale + 0.25, true)
+    () => setZoom(scale + 0.25, true),
+    '放大 (+)'
   );
 
   panDivider = document.createElement('span');
@@ -233,7 +237,7 @@ function initLightbox() {
   ];
 
   panButtons = panSpecs.map(({ dir, label, svg, dx, dy }) => {
-    const btn = createToolBtn(svg, label, () => panBy(dx, dy, true));
+    const btn = createToolBtn(svg, label, () => panBy(dx, dy, true), label);
     btn.classList.add('ttrpg-lightbox-pan-btn');
     btn.dataset.pan = dir;
     btn.disabled = true;
