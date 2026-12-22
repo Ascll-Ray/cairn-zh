@@ -1,8 +1,33 @@
 import { initSiteUX } from './site-ux.js';
 import { initSearchUX } from './search-ux.js';
-import { initDiceRoller } from './dice-roller.js';
 
 let lightboxDelegated = false;
+let diceDelegated = false;
+
+function bindDiceRollerLoader() {
+  if (diceDelegated) return;
+  diceDelegated = true;
+
+  document.addEventListener('click', async (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const diceBtn = target.closest('button.dice-roll');
+    if (diceBtn) {
+      e.stopPropagation();
+      const { handleDiceButtonClick } = await import('./dice-roller.js');
+      handleDiceButtonClick(diceBtn);
+      return;
+    }
+
+    const tableBtn = target.closest('button.cairn-table-roll-btn');
+    if (tableBtn) {
+      e.stopPropagation();
+      const { handleTableRollButtonClick } = await import('./dice-roller.js');
+      handleTableRollButtonClick(tableBtn);
+    }
+  });
+}
 
 function bindLightboxLoader() {
   if (lightboxDelegated) return;
@@ -30,7 +55,7 @@ function bindLightboxLoader() {
 function hydratePage() {
   initSiteUX();
   initSearchUX();
-  initDiceRoller();
+  bindDiceRollerLoader();
   bindLightboxLoader();
 
   if (document.querySelector('.sl-markdown-content h2#怪物分类, .sl-markdown-content h2#monster-categories')) {

@@ -1,12 +1,7 @@
-const DICE_REGEX = /(?<![a-zA-Z0-9_\/.#-])(\d*d(?:4|6|8|10|12|20|66|100)(?:\s*[+\-]\s*(?:\d*d(?:4|6|8|10|12|20|66|100)|\d+))*)(?![a-zA-Z0-9_])/gi;
-const SKIP_TAGS = new Set(['CODE', 'PRE', 'A', 'BUTTON', 'SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'TH']);
-
 const state = {
   history: [],
   trayCollapsed: true,
 };
-
-const tableMetaMap = new WeakMap();
 
 function rollFormula(formula) {
   const clean = formula.toLowerCase().replace(/\s+/g, '');
@@ -176,150 +171,45 @@ function renderDiceList() {
     .join('');
 }
 
-function hydrateDiceNodes(main) {
-  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
-    acceptNode(node) {
-      if (!node.nodeValue || !DICE_REGEX.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
-      let parent = node.parentElement;
-      while (parent && parent !== main) {
-        if (SKIP_TAGS.has(parent.tagName) || parent.classList.contains('dice-roll')) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        parent = parent.parentElement;
-      }
-      return NodeFilter.FILTER_ACCEPT;
-    },
-  });
-
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-
-  nodes.forEach((textNode) => {
-    const frag = document.createDocumentFragment();
-    let lastIdx = 0;
-    const text = textNode.nodeValue;
-    DICE_REGEX.lastIndex = 0;
-    let match;
-
-    while ((match = DICE_REGEX.exec(text)) !== null) {
-      if (match.index > lastIdx) {
-        frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
-      }
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'dice-roll';
-      btn.textContent = match[1];
-      btn.dataset.formula = match[1];
-      btn.title = `点击投掷 ${match[1]}`;
-      frag.appendChild(btn);
-      lastIdx = DICE_REGEX.lastIndex;
-    }
-
-    if (lastIdx < text.length) {
-      frag.appendChild(document.createTextNode(text.slice(lastIdx)));
-    }
-    textNode.parentNode.replaceChild(frag, textNode);
-  });
+export function handleDiceButtonClick(diceBtn) {
+  const formula = diceBtn?.dataset?.formula;
+  if (!formula) return;
+  const res = rollFormula(formula);
+  if (res) {
+    addDiceRecord(formula.toUpperCase(), res.total, res.detail);
+  }
 }
 
-function hydrateTableRollers(main) {
-  const tables = main.querySelectorAll('table');
-  tables.forEach((table) => {
-    if (table.dataset.cairnRollerBound) return;
-    table.dataset.cairnRollerBound = 'true';
+export function handleTableRollButtonClick(tableBtn) {
+  const diceFormula = tableBtn?.dataset?.formula;
+  const table = tableBtn?.closest('table');
+  if (!diceFormula || !table) return;
 
-    const thFirst = table.querySelector('thead th:first-child');
-    const rows = Array.from(table.querySelectorAll('tbody tr'));
-    if (!thFirst || rows.length < 2) return;
+  const rows = Array.from(table.querySelectorAll('tbody tr'));
+  const rowRanges = rows
+    .map((row, idx) => {
+      const start = parseInt(row.dataset.rollStart, 10);
+      const end = parseInt(row.dataset.rollEnd, 10);
+      if (Number.isNaN(start) || Number.isNaN(end)) return null;
+      return { row, start, end, idx };
+    })
+    .filter(Boolean);
 
-    let maxVal = 0;
-    const rowRanges = [];
+  if (rowRanges.length === 0) return;
 
-    rows.forEach((row, idx) => {
-      const td = row.querySelector('td:first-child');
-      if (!td) return;
-      const txt = td.textContent.trim();
-      const rangeMatch = txt.match(/^(\d+)(?:\s*[-–—~至]\s*(\d+))?$/);
-      if (rangeMatch) {
-        const start = parseInt(rangeMatch[1], 10);
-        const end = rangeMatch[2] ? parseInt(rangeMatch[2], 10) : start;
-        maxVal = Math.max(maxVal, end);
-        rowRanges.push({ row, start, end, idx });
-      } else {
-        rowRanges.push({ row, start: idx + 1, end: idx + 1, idx });
-      }
-    });
+  const res = rollFormula(diceFormula);
+  if (!res) return;
 
-    if (rowRanges.length < 2) return;
-    if (maxVal === 0) maxVal = rows.length;
+  let hit = rowRanges.find((r) => res.total >= r.start && res.total <= r.end);
+  if (!hit) hit = rowRanges[Math.min(res.total - 1, rowRanges.length - 1)];
 
-    const thText = thFirst.textContent.toLowerCase();
-    let diceFormula = `1d${maxVal}`;
-    if (thText.includes('2d6')) diceFormula = '2d6';
-    else if (thText.includes('d20') || maxVal === 20) diceFormula = '1d20';
-    else if (thText.includes('d12') || maxVal === 12) diceFormula = '1d12';
-    else if (thText.includes('d10') || maxVal === 10) diceFormula = '1d10';
-    else if (thText.includes('d8') || maxVal === 8) diceFormula = '1d8';
-    else if (thText.includes('d6') || maxVal === 6) diceFormula = '1d6';
-    else if (thText.includes('d66') || maxVal === 66) diceFormula = '1d66';
-    else if (thText.includes('d100') || maxVal === 100) diceFormula = '1d100';
+  if (hit && hit.row) {
+    table.querySelectorAll('.cairn-row-highlight').forEach((el) => el.classList.remove('cairn-row-highlight'));
+    hit.row.classList.add('cairn-row-highlight');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    hit.row.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'nearest' });
+    setTimeout(() => hit.row.classList.remove('cairn-row-highlight'), 2000);
+  }
 
-    tableMetaMap.set(table, { diceFormula, rowRanges });
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cairn-table-roll-btn';
-    btn.textContent = '🎲 投点';
-    btn.title = `随机投掷此表 (${diceFormula})`;
-    thFirst.appendChild(btn);
-  });
-}
-
-function bindDelegatedClick(main) {
-  if (main.dataset.diceDelegated) return;
-  main.dataset.diceDelegated = 'true';
-
-  main.addEventListener('click', (e) => {
-    const diceBtn = e.target.closest('button.dice-roll');
-    if (diceBtn) {
-      e.stopPropagation();
-      const res = rollFormula(diceBtn.dataset.formula);
-      if (res) {
-        addDiceRecord(diceBtn.dataset.formula.toUpperCase(), res.total, res.detail);
-      }
-      return;
-    }
-
-    const tableBtn = e.target.closest('button.cairn-table-roll-btn');
-    if (tableBtn) {
-      e.stopPropagation();
-      const table = tableBtn.closest('table');
-      const meta = table ? tableMetaMap.get(table) : null;
-      if (!meta) return;
-
-      const res = rollFormula(meta.diceFormula);
-      if (!res) return;
-
-      let hit = meta.rowRanges.find((r) => res.total >= r.start && res.total <= r.end);
-      if (!hit) hit = meta.rowRanges[Math.min(res.total - 1, meta.rowRanges.length - 1)];
-
-      if (hit && hit.row) {
-        table.querySelectorAll('.cairn-row-highlight').forEach((el) => el.classList.remove('cairn-row-highlight'));
-        hit.row.classList.add('cairn-row-highlight');
-        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        hit.row.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'nearest' });
-        setTimeout(() => hit.row.classList.remove('cairn-row-highlight'), 2000);
-      }
-
-      addDiceRecord(`查表 (${meta.diceFormula})`, res.total, res.detail);
-    }
-  });
-}
-
-export function initDiceRoller() {
-  const main = document.querySelector('.sl-markdown-content');
-  if (!main) return;
-  bindDelegatedClick(main);
-  hydrateDiceNodes(main);
-  hydrateTableRollers(main);
+  addDiceRecord(`查表 (${diceFormula})`, res.total, res.detail);
 }
