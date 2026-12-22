@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "audit:images": "node scripts/audit-responsive-images.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.1",
     "@astrojs/starlight": "^0.33.0",
-    "astro": "^5.5.0"
+    "astro": "^5.10.0"
   }
 }
