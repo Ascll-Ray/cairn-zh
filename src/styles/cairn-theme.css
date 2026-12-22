@@ -905,14 +905,20 @@ starlight-toc a[aria-current="true"] {
   cursor: pointer;
   z-index: 9990;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.15s ease, background-color 0.15s ease;
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.15s ease, background-color 0.15s ease;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   font-size: 1.1rem;
 }
 
+#cairn-back-to-top[hidden] {
+  display: none;
+}
+
 #cairn-back-to-top.visible {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 

@@ -47,7 +47,7 @@ function bindLightboxLoader() {
       e.preventDefault();
       e.stopPropagation();
       const { openLightbox } = await import('./lightbox.js');
-      openLightbox(target.currentSrc || target.src, target.alt);
+      openLightbox(target.dataset.fullSrc || target.src || target.currentSrc, target.alt);
     }
   });
 }

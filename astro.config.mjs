@@ -51,6 +51,9 @@ function rehypeLcpFirstImage() {
       if (!node || typeof node !== 'object') return;
       if (node.type === 'element' && node.tagName === 'img') {
         node.properties = node.properties || {};
+        if (!node.properties.sizes) {
+          node.properties.sizes = '(max-width: 720px) 100vw, 720px';
+        }
         const line = node.position?.start?.line ?? Infinity;
         if (!seenFirst && line <= 60) {
           seenFirst = true;
@@ -326,6 +329,10 @@ function rehypeExternalLinks() {
 }
 
 export default defineConfig({
+  image: {
+    layout: 'constrained',
+    breakpoints: [390, 480, 720, 1080, 1440],
+  },
   markdown: {
     rehypePlugins: [
       rehypeLcpFirstImage,
