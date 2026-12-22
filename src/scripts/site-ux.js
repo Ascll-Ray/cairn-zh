@@ -35,32 +35,6 @@ function checkScroll() {
   backToTopBtn.inert = !isVisible;
 }
 
-function hardenExternalLinks() {
-  const main = document.querySelector('.sl-markdown-content');
-  if (!main) return;
-
-  const currentHost = window.location.hostname;
-  const links = main.querySelectorAll('a[href]');
-
-  links.forEach((a) => {
-    const href = a.getAttribute('href');
-    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('javascript:')) {
-      return;
-    }
-
-    try {
-      const url = new URL(a.href, window.location.origin);
-      if (url.hostname && url.hostname !== currentHost) {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.setAttribute('data-external', 'true');
-      }
-    } catch {
-      // Ignore invalid URLs
-    }
-  });
-}
-
 function ensureBackToTopButton() {
   backToTopBtn = document.getElementById('cairn-back-to-top');
   if (!backToTopBtn) {
@@ -89,6 +63,5 @@ function ensureBackToTopButton() {
 }
 
 export function initSiteUX() {
-  hardenExternalLinks();
   ensureBackToTopButton();
 }

@@ -1,8 +1,33 @@
 import { initSiteUX } from './site-ux.js';
 import { initSearchUX } from './search-ux.js';
-import { initDiceRoller } from './dice-roller.js';
 
 let lightboxDelegated = false;
+let diceDelegated = false;
+
+function bindDiceRollerLoader() {
+  if (diceDelegated) return;
+  diceDelegated = true;
+
+  document.addEventListener('click', async (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const diceBtn = target.closest('button.dice-roll');
+    if (diceBtn) {
+      e.stopPropagation();
+      const { handleDiceButtonClick } = await import('./dice-roller.js');
+      handleDiceButtonClick(diceBtn);
+      return;
+    }
+
+    const tableBtn = target.closest('button.cairn-table-roll-btn');
+    if (tableBtn) {
+      e.stopPropagation();
+      const { handleTableRollButtonClick } = await import('./dice-roller.js');
+      handleTableRollButtonClick(tableBtn);
+    }
+  });
+}
 
 function isEnglishPage() {
   return /^en\b/i.test(document.documentElement.lang || '');
@@ -79,7 +104,7 @@ function bindLightboxLoader() {
 function hydratePage() {
   initSiteUX();
   initSearchUX();
-  initDiceRoller();
+  bindDiceRollerLoader();
   wrapLightboxImages();
   bindLightboxLoader();
 
